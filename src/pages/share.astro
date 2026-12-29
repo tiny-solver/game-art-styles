@@ -25,7 +25,7 @@ const must = [['mine', ['내가 AI로 만든 그림이고, 남의 캐릭터나 �
     <button class="main"><T v={['그림 보내기', 'Send picture']} /></button><p id="said" role="status"></p>
   </form>
   <section id="done" class="done" tabindex="-1" hidden><h2><T v={['보냈습니다. 확인한 뒤 싣겠습니다.', 'Sent. We will look at it and add it.']} /></h2><p><T v={['나중에 내릴 때 필요한 번호입니다. 다시 볼 수 없으니 적어 두세요. 이 브라우저에도 저장했습니다.', 'You need this number to take it down later. We cannot show it again, so write it down. It is also saved in this browser.']} /></p><p class="num" id="num"></p><p class="go"><button class="plain" id="copy-num"><T v={['번호 복사', 'Copy number']} /></button> <a href={u('/shared/')}><T v={['모두의 스타일 보기', 'See everyone’s styles']} /></a></p></section>
-  <section class="step" id="remove"><h2><T v={['내 그림 내리기', 'Remove my picture']} /></h2><p><T v={['보낼 때 받은 번호를 넣으면 바로 지워지고, 갤러리에서는 5분 안에 사라집니다.', 'Enter the number you received. It is deleted right away and leaves the gallery within 5 minutes.']} /></p>
+  <section class="step" id="remove"><h2><T v={['내 그림 내리기', 'Remove my picture']} /></h2><p><T v={['보낼 때 받은 번호를 넣으면 바로 지워집니다.', 'Enter the number you received. It is deleted right away.']} /></p>
     <form id="off"><label for="key"><T v={['내리기 번호', 'Removal number']} /></label><div class="acts"><input id="key" list="keys" autocomplete="off" placeholder="XXXX-XXXX-XXXX" maxlength="20"><datalist id="keys"></datalist><button class="plain"><T v={['그림 내리기', 'Remove']} /></button></div><p id="off-said" role="status"></p></form></section>
   </div>
 </Page>
