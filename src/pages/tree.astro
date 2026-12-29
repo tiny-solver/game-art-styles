@@ -1,0 +1,22 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import Branch from '../components/Branch.astro';
+import SortTabs from '../components/SortTabs.astro';
+import { TREE, ROOTS } from '../data/tree.js';
+import { u } from '../data/site.js';
+---
+<Page at="sort" title={['화풍의 나무', 'Tree of styles']} desc={['게임 화풍 33가지가 어디에서 갈라졌는지 뿌리부터 봅니다.', 'See where 33 game art styles branched off, starting from the roots.']}>
+  <SortTabs at="tree" />
+  <div class="split"><div><h1><T v={['한 뿌리에서 갈라진 33가지 화풍', '33 styles, one set of roots']} /></h1>
+  <p class="lead"><T v={['화풍 둘을 누르면 어디에서 갈라졌는지 보입니다.', 'Press two styles to see where they split.']} /></p></div>
+  <div class="kin" id="kin" role="status"></div></div>
+  <div class="tree" id="tree" data-base={u('/styles/')}>
+    <svg aria-hidden="true"></svg>
+    <ul class="roots">{ROOTS.map((r) => <li><T v={r} /></li>)}</ul>
+    <ul class="grow"><Branch node={TREE} /></ul>
+    <svg class="over" aria-hidden="true"></svg>
+  </div>
+  <p class="think"><T v={['가지마다 묻는 것은 하나입니다. “화면의 형태를 무엇으로 만드나?” 생물과 달리 화풍은 멀리 떨어진 가지끼리도 섞입니다. 가지에 적은 게임은 그 방법을 일찍 보여 준 예이며, 최초라는 뜻은 아닙니다. 이 나무는 하나의 해석입니다.', 'Every fork asks one thing: what makes the shape on screen? Unlike species, styles also cross between distant branches. The games named on branches are early examples, not claims of being first. This tree is one reading.']} /> <a href={u('/suggest/')}><T v={['다르게 나누고 싶다면 알려 주세요', 'Tell us how you would divide it']} /></a></p>
+</Page>
+<script>import '../scripts/tree.js';</script>

@@ -21,6 +21,7 @@ Needs Node 22.23 or later. `npm run build` checks the data and writes a static s
 | A game | One line in `src/data/games.js`: style, name, genre, id of a video on an official YouTube channel, which still to show (0 to 3) |
 | A keyword | One line in `src/data/keywords.js` |
 | A way to group the cards | One entry in `src/data/rules.js`; every style must appear once |
+| A fork in the family tree | `src/data/tree.js`; every style must be a leaf once |
 | A tool for making games | One entry in `src/data/shop.js`, after reading its licence |
 | A style | One entry in `src/data/styles.js`, plus a 16:9 PNG passed through `node scripts/images.mjs <folder>` |
 

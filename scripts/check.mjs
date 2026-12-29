@@ -5,6 +5,7 @@ import { GAMES, GENRES, TOOLS } from '../src/data/games.js';
 import { KEYWORDS } from '../src/data/keywords.js';
 import { RULES } from '../src/data/rules.js';
 import { PICKS, PICK_RULES } from '../src/data/shop.js';
+import { TREE, ROOTS, MIX, leaves } from '../src/data/tree.js';
 const bad = []; const set = (a) => new Set(a);
 const styles = set(STYLES.map((s) => s.id)), words = set(KEYWORDS.map((k) => k.id));
 const clusters = set(CLUSTERS.map((c) => c[0])), axes = set(AXES.map((a) => a[0])), genres = set(GENRES.map((g) => g[0]));
@@ -25,6 +26,9 @@ for (const [rules, all] of [[RULES, [...styles]], [PICK_RULES, PICKS.map((p) => 
   pair(r.name, r.id); pair(r.ask, r.id); pair(r.think, r.id); r.groups.forEach((g) => pair(g[0], r.id));
   const got = r.groups.flatMap((g) => g[1]); for (const id of all) { const n = got.filter((x) => x === id).length; if (n !== 1) bad.push(`rule ${r.id}: ${id} appears ${n} times`); } for (const id of got) if (!all.includes(id)) bad.push(`rule ${r.id}: unknown ${id}`);
 }
+const branches = []; (function walk(t) { if (typeof t === 'string') return; branches.push(t.id); pair(t.name, `tree ${t.id}`); t.kids.forEach(walk); })(TREE); ROOTS.forEach((r) => pair(r, 'roots'));
+const grown = leaves(TREE); for (const id of styles) if (grown.filter((x) => x === id).length !== 1) bad.push(`tree: ${id} must appear once`); for (const id of grown) if (!styles.has(id)) bad.push(`tree: unknown ${id}`);
+for (const [id, [from, what]] of Object.entries(MIX)) { if (!styles.has(id) || !branches.includes(from)) bad.push(`tree mix: ${id}`); pair(what, `tree mix ${id}`); }
 for (const p of PICKS) { pair(p.name, p.id); pair(p.what, p.id); if (p.note) pair(p.note, p.id); }
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log(`${STYLES.length} styles, ${GAMES.length} games, ${KEYWORDS.length} keywords: ok`);

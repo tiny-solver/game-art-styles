@@ -8,7 +8,7 @@ import { u, REPO } from '../data/site.js';
 const { title, desc, at = '', image = '/img/share.jpg' } = Astro.props;
 const site = ['게임 아트 스타일', 'Game Art Styles'];
 const full = title.map((t, i) => (t === site[i] ? t : `${t} | ${site[i]}`));
-const nav = [['', ['화풍', 'Styles']], ['games', ['게임', 'Games']], ['sort', ['묶기', 'Sort']], ['keywords', ['키워드', 'Keywords']], ['cards', ['카드', 'Cards']], ['make', ['만들기', 'Make']], ['suggest', ['건의', 'Suggest']]];
+const nav = [['', ['화풍', 'Styles']], ['games', ['게임', 'Games']], ['tree', ['분류', 'Sort']], ['keywords', ['키워드', 'Keywords']], ['cards', ['카드', 'Cards']], ['make', ['만들기', 'Make']], ['suggest', ['건의', 'Suggest']]];
 const share = new URL(u(image), Astro.site);
 ---
 <!doctype html>
@@ -33,7 +33,7 @@ const share = new URL(u(image), Astro.site);
 <a class="skip" href="#main"><T v={['본문으로', 'Skip to content']} /></a>
 <header class="top">
   <a class="brand" href={u('/')}><T v={site} /></a>
-  <nav>{nav.map(([p, n]) => <a href={u(p ? `/${p}/` : '/')} aria-current={at === p ? 'page' : undefined}><T v={n} /></a>)}</nav>
+  <nav>{nav.map(([p, n]) => <a href={u(p ? `/${p}/` : '/')} aria-current={at === p || (p === 'tree' && at === 'sort') ? 'page' : undefined}><T v={n} /></a>)}</nav>
 </header>
 <main id="main"><slot /></main>
 <footer>
