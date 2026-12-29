@@ -6,6 +6,7 @@ import { KEYWORDS } from '../src/data/keywords.js';
 import { RULES } from '../src/data/rules.js';
 import { PICKS, PICK_RULES } from '../src/data/shop.js';
 import { ARTS, CROSS, FED, ERAS } from '../src/data/history.js';
+import * as MINE from '../src/data/mine.js';
 import { FIELDS, STEPS, APART, LEADS, SOLO } from '../src/data/process.js';
 import { TREE, MIX, leaves } from '../src/data/tree.js';
 const bad = []; const set = (a) => new Set(a);
@@ -37,5 +38,7 @@ const told = ERAS.flatMap((e) => { pair(e[0], 'era'); pair(e[1], 'era'); return 
 for (const p of PICKS) { pair(p.name, p.id); pair(p.what, p.id); if (p.note) pair(p.note, p.id); }
 for (const s of STEPS) { ['name', 'ask', 'note'].forEach((k) => pair(s[k], `step ${s.id}`)); for (const [f] of FIELDS) { const c = s[f]; pair(c.out, `step ${s.id} ${f}`); pair(c.how, `step ${s.id} ${f}`); const p = c.pic || s.pic; if (!p || !existsSync(new URL(`../public/img/${p}.webp`, import.meta.url))) bad.push(`step ${s.id} ${f}: no picture`); if (c.style && !styles.has(c.style)) bad.push(`step ${s.id}: style`); } }
 [...FIELDS, ...APART, ...LEADS, ...SOLO].flat().filter(Array.isArray).forEach((p) => pair(p, 'process')); if (SOLO.some((x, i) => x[0] !== STEPS[i]?.id)) bad.push('process: solo steps');
+for (const k of ['HEROES', 'MOODS', 'FACES', 'MOVES', 'MATERIALS', 'TWISTS', 'PALETTES']) { MINE[k].forEach((x) => pair(x[1], `mine ${x[0]}`)); if (set(MINE[k].map((x) => x[0])).size !== MINE[k].length) bad.push(`mine: duplicate in ${k}`); }
+for (const m of MINE.MATERIALS) { pair(m[4], m[0]); if (!existsSync(new URL(`../public/img/${m[0]}.webp`, import.meta.url))) bad.push(`${m[0]}: no picture`); } for (const p of MINE.PALETTES) if (p.length !== 7 || p.slice(2).some((c) => !/^#[0-9a-f]{6}$/.test(c))) bad.push(`palette ${p[0]}`);
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log(`${STYLES.length} styles, ${GAMES.length} games, ${KEYWORDS.length} keywords: ok`);

@@ -50,7 +50,7 @@ export const LEADS = [
 ];
 // The same six steps for someone making a game alone. [step id, what to do, link path, link text]
 export const SOLO = [
-  ['aim', b('느낌을 세 단어로 적습니다.', 'Write the feeling in three words.'), '/keywords/', b('키워드에서 고르기', 'Pick from the keywords')],
+  ['aim', b('느낌을 세 단어로 적습니다.', 'Write the feeling in three words.'), '/mine/', b('조합을 뽑아 보기', 'Shuffle some combinations')],
   ['explore', b('끌리는 화풍 셋을 고르고 서로 견줍니다.', 'Choose three styles you like and compare them.'), '/tree/', b('나무에서 찾기', 'Look in the tree')],
   ['rules', b('선, 형태, 색, 빛, 질감, 카메라를 한 줄씩 정합니다. 한 장짜리 아트 바이블입니다.', 'One line each for line, shape, colour, light, texture and camera. That is a one-page art bible.'), '/make/', b('만들기에서 여섯 줄 정하기', 'Set the six lines')],
   ['test', b('회색 상자로 1분만 놀아 보고, 그 1분만 완성에 가깝게 만듭니다.', 'Play one minute in grey boxes, then take only that minute close to finished.')],

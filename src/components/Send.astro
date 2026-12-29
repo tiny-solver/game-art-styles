@@ -1,0 +1,17 @@
+---
+// Buttons that hand #brief to the visitor's own AI app. Behaviour lives in src/scripts/send.js.
+import T from './T.astro';
+import Icon from './Icon.astro';
+// `why` tells what the web version cannot do; %s becomes its name.
+const { verb, why } = Astro.props;
+---
+<div class="acts go">{[['claude', [`Claude에게 ${verb[0]}`, `${verb[1]} Claude`]], ['codex', [`Codex에게 ${verb[0]}`, `${verb[1]} Codex`]], ['antigravity', ['Antigravity에 붙여 넣기', 'Paste into Antigravity']]].map(([id, n]) => <button class="main app" data-app={id}><Icon of={id} /><T v={n} /></button>)}<button class="plain app" id="copy"><Icon of="copy" /><T v={['글 복사', 'Copy text']} /></button></div>
+<p class="acts"><button class="text" id="noapp"><T v={['앱이 없거나 열리지 않나요?', 'No app, or nothing opened?']} /></button><span id="said" role="status"></span></p>
+<dialog id="help" data-ko={why[0]} data-en={why[1]} aria-labelledby="help-title">
+  <h2 id="help-title"></h2><p id="help-why"></p>
+  <div class="filter" id="help-app" role="group" aria-label="app">{[['claude', 'Claude'], ['codex', 'Codex'], ['antigravity', 'Antigravity']].map(([id, n]) => <button data-help={id}><Icon of={id} />{n}</button>)}</div>
+  <ol id="help-steps"></ol>
+  <div class="acts"><a class="cta" id="help-get" target="_blank" rel="noopener"></a><button class="plain app" id="help-copy"><Icon of="copy" /><T v={['글 복사', 'Copy text']} /></button><button class="plain" id="help-web"></button><button class="plain" id="help-close"><T v={['닫기', 'Close']} /></button></div>
+  <p id="help-said" role="status"></p>
+</dialog>
+<pre id="brief"></pre>
