@@ -1,0 +1,13 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import Sorter from '../components/Sorter.astro';
+import { STYLES } from '../data/styles.js';
+import { RULES } from '../data/rules.js';
+import { u, thumb } from '../data/site.js';
+---
+<Page at="sort" title={['묶어 보기', 'Sort']} desc={['같은 화풍 33장을 규칙만 바꿔 다시 묶어 봅니다.', 'The same 33 styles, regrouped by changing the rule.']}>
+  <h1><T v={['화풍은 그대로, 묶는 규칙만 바꿔 보세요', 'Same styles, different rules']} /></h1>
+  <p class="lead"><T v={['무엇끼리 묶을지는 보는 사람이 정합니다. 내 규칙으로도 묶어 보세요.', 'Which ones belong together is up to the viewer. Try a rule of your own.']} /></p>
+  <Sorter id="styles" rules={RULES}>{STYLES.map((s) => <div class="card" data-card={s.id} data-name={s.name.join('|')}><a href={u(`/styles/${s.id}/`)}><img src={thumb(s.id)} width="640" height="360" loading="lazy" decoding="async" alt=""><b><T v={s.name} /></b></a></div>)}</Sorter>
+</Page>

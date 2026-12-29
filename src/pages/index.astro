@@ -1,0 +1,37 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import StyleTile from '../components/StyleTile.astro';
+import { STYLES, CLUSTERS } from '../data/styles.js';
+import { GAMES } from '../data/games.js';
+import { u, img } from '../data/site.js';
+const order = ['lit-pixel', 'watercolor', 'comic-ink', 'papercraft', 'cel-anime', 'one-bit', 'photoreal-cinematic', 'ink-wash', 'neon-vector'];
+const strips = order.map((id) => STYLES.find((s) => s.id === id));
+---
+<Page title={['게임 아트 스타일', 'Game Art Styles']} desc={['AI 컨셉아트와 실제 게임 장면을 나란히 보며 33가지 화풍을 익히는 갤러리.', '33 game art styles: AI concept art beside scenes from real games.']}>
+  <section class="hero">
+    <h1><T v={[`한 장면, ${STYLES.length}가지 게임 화풍`, `One scene, ${STYLES.length} game art styles`]} /></h1>
+    <p class="lead"><T v={['조각을 눌러 넓혀 보세요. 무엇이 바뀌고 무엇이 그대로인지 보면 화풍이 보입니다.', 'Press a strip to widen it. What changes and what stays is the style.']} /></p>
+    <div class="strips" id="strips">
+      {strips.map((s, i) => <button data-i={i} aria-label={s.name.join(' / ')}><img src={img(s.id)} width="1536" height="864" alt="" fetchpriority={i < 3 ? 'high' : 'auto'}></button>)}
+    </div>
+    <div class="now" aria-live="polite">{strips.map((s) => <p hidden><b><T v={s.name} /></b> <T v={s.line} /> <a href={u(`/styles/${s.id}/`)}><T v={['자세히 보기', 'Look closer']} /></a></p>)}</div>
+  </section>
+  <nav class="jump" aria-label="clusters">{CLUSTERS.map((c) => <a href={`#${c[0]}`}><T v={[c[1], c[2]]} /></a>)}<a href={u('/sort/')}><b><T v={['다른 규칙으로 묶기', 'Group them another way']} /></b></a></nav>
+  {CLUSTERS.map((c) => { const list = STYLES.filter((s) => s.cluster === c[0]); const names = GAMES.filter((g) => list.some((s) => s.id === g.style)); return (
+    <section class="cluster" id={c[0]}>
+      <div class="head"><h2><T v={[c[1], c[2]]} /></h2><p><T v={[c[3], c[4]]} /></p>
+        <a href={u(`/games/#${c[0]}`)}><T v={[`실제 게임 ${names.length}편 보기`, `See ${names.length} real games`]} /></a></div>
+      <div class="tiles">{list.map((s) => <StyleTile s={s} />)}</div>
+    </section>); })}
+</Page>
+<script>
+const box = document.getElementById('strips'), bs = [...box.children], notes = [...document.querySelectorAll('.now p')];
+let on = Math.floor(Math.random() * bs.length);
+function draw() {
+  const wide = matchMedia('(max-width: 700px)').matches ? 52 : 40, rest = (100 - wide) / (bs.length - 1); let x = 0;
+  bs.forEach((b, i) => { const w = i === on ? wide : rest; b.style.clipPath = `inset(0 ${100 - x - w}% 0 ${x}%)`; b.setAttribute('aria-pressed', i === on); notes[i].hidden = i !== on; x += w; });
+}
+bs.forEach((b, i) => { b.onclick = () => { on = i; draw(); }; b.onfocus = () => { if (b.matches(':focus-visible')) { on = i; draw(); } }; });
+addEventListener('resize', draw); draw(); box.classList.add('ready');
+</script>

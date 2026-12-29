@@ -1,0 +1,19 @@
+{
+  "name": "game-art-styles",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/check.mjs && astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check.mjs",
+    "check:videos": "node scripts/check-videos.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-kr": "^6.0.0",
+    "astro": "^7.5.4",
+    "sharp": "^0.35.6"
+  }
+}

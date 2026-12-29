@@ -1,0 +1,5 @@
+---
+// Both languages are in the HTML; CSS shows the one chosen on <html data-l>.
+const { v } = Astro.props;
+---
+<span class="t" lang="ko">{v[0]}</span><span class="t" lang="en">{v[1]}</span>

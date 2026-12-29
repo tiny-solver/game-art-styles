@@ -1,0 +1,13 @@
+---
+import T from './T.astro';
+import { u, thumb, still } from '../data/site.js';
+import { gamesOf } from '../data/games.js';
+const { s } = Astro.props, g = gamesOf(s.id)[0];
+---
+<a class="tile" href={u(`/styles/${s.id}/`)}>
+  <span class="duo">
+    <span><img src={thumb(s.id)} width="640" height="360" loading="lazy" decoding="async" alt=""><small><T v={['AI 컨셉아트', 'AI concept art']} /></small></span>
+    <span><img src={still(g)} width="480" height="270" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer"><small>{g.name}</small></span>
+  </span>
+  <b><T v={s.name} /></b><span class="line"><T v={s.line} /></span>
+</a>

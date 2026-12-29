@@ -1,0 +1,15 @@
+---
+// The same cards under different rules. Slot = cards, each with data-card="<id>".
+import T from './T.astro';
+const { id, rules } = Astro.props;
+const data = JSON.stringify(rules).replace(/</g, '\\u003c');
+---
+<div class="sorter" data-key={id}>
+  <div class="filter" role="group" aria-label="rule">{rules.map((r, i) => <button data-rule={r.id} aria-pressed={i ? 'false' : 'true'}><T v={r.name} /></button>)}<button data-rule="my" aria-pressed="false" class="mine"><T v={['내 규칙', 'My rule']} /></button></div>
+  <p class="ask" aria-live="polite"></p>
+  <div class="own" hidden><form><label><T v={['묶음 이름', 'Group name']} /> <input maxlength="20" autocomplete="off"></label><button><T v={['묶음 더하기', 'Add group']} /></button></form><div class="acts"><button class="out"><T v={['내 분류 복사', 'Copy my groups']} /></button><span class="said" role="status"></span></div></div>
+  <div class="bins"></div><div class="stock"><slot /></div>
+  <p class="think"></p>
+  <script type="application/json" set:html={data}></script>
+</div>
+<script>import '../scripts/sorter.js';</script>

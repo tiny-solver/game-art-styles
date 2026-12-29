@@ -1,0 +1,15 @@
+---
+import T from './T.astro';
+import { GENRES } from '../data/games.js';
+import { STYLES } from '../data/styles.js';
+import { u, still } from '../data/site.js';
+const { g, withStyle = false } = Astro.props;
+const genre = GENRES.find((x) => x[0] === g.genre), st = STYLES.find((s) => s.id === g.style);
+---
+<div class="game" data-genre={g.genre}>
+  <button class="play" data-video={g.video} aria-label={`${g.name} trailer`}>
+    <img src={still(g)} width="480" height="270" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer"><i aria-hidden="true"></i>
+  </button>
+  <b>{g.name}</b>
+  <span><T v={[genre[1], genre[2]]} />{withStyle && <a href={u(`/styles/${st.id}/`)}><T v={st.name} /></a>}</span>
+</div>

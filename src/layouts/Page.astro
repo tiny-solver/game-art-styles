@@ -1,0 +1,50 @@
+---
+import '@fontsource/ibm-plex-sans-kr/400.css';
+import '@fontsource/ibm-plex-sans-kr/600.css';
+import '@fontsource/ibm-plex-sans-kr/700.css';
+import '../styles.css';
+import T from '../components/T.astro';
+import { u, REPO } from '../data/site.js';
+const { title, desc, at = '', image = '/img/share.jpg' } = Astro.props;
+const site = ['게임 아트 스타일', 'Game Art Styles'];
+const full = title.map((t, i) => (t === site[i] ? t : `${t} | ${site[i]}`));
+const nav = [['', ['화풍', 'Styles']], ['games', ['게임', 'Games']], ['sort', ['묶기', 'Sort']], ['keywords', ['키워드', 'Keywords']], ['cards', ['카드', 'Cards']], ['make', ['만들기', 'Make']], ['suggest', ['건의', 'Suggest']]];
+const share = new URL(u(image), Astro.site);
+---
+<!doctype html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en={full[1]}>{full[0]}</title>
+<meta name="description" content={`${desc[0]} ${desc[1]}`}>
+<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
+<link rel="icon" href={u('/favicon.svg')} type="image/svg+xml">
+<meta property="og:title" content={full[0]}><meta property="og:description" content={desc[0]}><meta property="og:image" content={share}><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<script is:inline>
+(() => { const d = document.documentElement; let saved = null; try { saved = localStorage.getItem('i18n.lang'); } catch {}
+  const q = new URLSearchParams(location.search).get('lang');
+  const ok = (x) => (x === 'ko' || x === 'en' ? x : null);
+  const l = ok(q) || ok(saved) || ((navigator.languages?.[0] || navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en');
+  d.lang = l; d.dataset.l = l; d.dataset.pick = ok(saved) || 'auto';
+  if (l === 'en') { const t = document.querySelector('title'); t.textContent = t.dataset.en; } })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><T v={['본문으로', 'Skip to content']} /></a>
+<header class="top">
+  <a class="brand" href={u('/')}><T v={site} /></a>
+  <nav>{nav.map(([p, n]) => <a href={u(p ? `/${p}/` : '/')} aria-current={at === p ? 'page' : undefined}><T v={n} /></a>)}</nav>
+</header>
+<main id="main"><slot /></main>
+<footer>
+  <p><T v={['타이니솔버가 만들고 누구나 고칠 수 있는 오픈소스입니다.', 'Made by tinysolver. Open source, open to changes.']} /> <a href={REPO}>GitHub</a> <a href="https://tinysolver.me">tinysolver.me</a></p>
+  <p class="quiet"><T v={['컨셉아트는 이 사이트를 위해 AI로 새로 그렸습니다. 실제 게임 장면은 공식 유튜브 영상의 한 장면을 유튜브에서 불러오며, 권리는 각 게임사에 있습니다.', 'Concept art was made with AI for this site. Real scenes are stills loaded from official YouTube videos and belong to their owners.']} /></p>
+  <label class="lang"><T v={['언어', 'Language']} />
+    <select id="lang"><option value="auto">자동 / Auto</option><option value="ko">한국어</option><option value="en">English</option></select></label>
+</footer>
+<script is:inline>
+{ const n = document.querySelector('.top nav'), c = n.querySelector('[aria-current]'); if (c) n.scrollLeft = c.offsetLeft - n.offsetLeft - 60;
+  const s = document.getElementById('lang'); s.value = document.documentElement.dataset.pick;
+  s.onchange = () => { try { s.value === 'auto' ? localStorage.removeItem('i18n.lang') : localStorage.setItem('i18n.lang', s.value); } catch {} const x = new URL(location.href); x.searchParams.delete('lang'); location.replace(x); }; }
+</script>
+</body></html>

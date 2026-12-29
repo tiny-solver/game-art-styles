@@ -1,0 +1,56 @@
+---
+import Page from '../../layouts/Page.astro';
+import T from '../../components/T.astro';
+import Game from '../../components/Game.astro';
+import { STYLES, AXES, CLUSTERS } from '../../data/styles.js';
+import { gamesOf, TOOLS } from '../../data/games.js';
+import { KEYWORDS } from '../../data/keywords.js';
+import { u, img, still } from '../../data/site.js';
+export const getStaticPaths = () => STYLES.map((s, i) => ({ params: { id: s.id }, props: { s, prev: STYLES.at(i - 1), next: STYLES[(i + 1) % STYLES.length] } }));
+const { s, prev, next } = Astro.props;
+const c = CLUSTERS.find((x) => x[0] === s.cluster), games = gamesOf(s.id), tools = TOOLS[s.id] || [];
+const effort = [['가벼움', 'Light'], ['보통', 'Medium'], ['무거움', 'Heavy']][s.effort - 1];
+const other = STYLES.find((x) => x.cluster === s.cluster && x.id !== s.id);
+---
+<Page title={s.name} desc={s.line} image={`/img/${s.id}.webp`}>
+  <article class="style">
+    <div class="intro"><a href={u(`/#${c[0]}`)}><T v={[c[1], c[2]]} /></a><h1><T v={s.name} /></h1><p class="lead"><T v={s.line} /></p></div>
+    <div class="side">
+      <figure><img src={img(s.id)} width="1536" height="864" alt=""><figcaption><T v={['AI로 그린 컨셉아트', 'AI concept art']} /></figcaption></figure>
+      <figure id="real"><button class="play" data-video={games[0].video} aria-label={`${games[0].name} trailer`}><img src={still(games[0], true)} width="1280" height="720" alt="" referrerpolicy="no-referrer"><i aria-hidden="true"></i></button><figcaption><T v={['실제 게임', 'Real game']} />: <b>{games[0].name}</b></figcaption></figure>
+    </div>
+    {games.length > 1 && <div class="filter pick" role="group" aria-label="game">{games.map((g, i) => <button data-video={g.video} data-still={still(g, true)} data-name={g.name} aria-pressed={i === 0 ? 'true' : 'false'}>{g.name}</button>)}</div>}
+    <section><h2><T v={['무엇이 이 화풍을 만드나', 'What makes this style']} /></h2>
+      <dl class="axes">{AXES.map((a, i) => <div><dt><T v={[a[1], a[2]]} /></dt><dd><T v={s.axes[i]} /></dd></div>)}</dl></section>
+    <section class="two">
+      <div><h2><T v={['만들 때 알아둘 것', 'Before you make it']} /></h2><p><T v={s.make} /></p><p class="effort"><T v={['혼자 만들 때 부담', 'Load for a solo maker']} />: <b><T v={effort} /></b></p>
+        {tools.map((t) => <p class="tool"><a href={t[1]}>{t[0]}</a> <T v={[t[2], t[3]]} /></p>)}</div>
+      <div><h2><T v={['함께 익힐 키워드', 'Keywords to learn']} /></h2><ul class="words">{s.keywords.map((id) => { const k = KEYWORDS.find((x) => x.id === id); return <li><a href={u(`/keywords/#${id}`)}><T v={k.name} /></a> <T v={k.def} /></li>; })}</ul></div>
+    </section>
+    <section><h2><T v={['다른 화풍과 견주기', 'Compare with another style']} /></h2>
+    <div class="compare" id="compare" data-base={img('ID')}>
+      <img src={img(s.id)} width="1536" height="864" alt="">
+      <img class="over" src={img(other.id)} width="1536" height="864" alt="">
+      <input type="range" min="0" max="100" value="100" aria-label="compare">
+      <span class="bar" aria-hidden="true"></span>
+    </div>
+    <label class="with"><T v={['선을 끌어 견줄 화풍', 'Drag the line to compare with']} />
+      <select id="with">{STYLES.filter((x) => x.id !== s.id).map((x) => <option value={x.id} selected={x.id === other.id} data-ko={x.name[0]} data-en={x.name[1]}>{x.name[0]}</option>)}</select></label></section>
+    <section class="next"><a class="cta" href={u(`/make/#${s.id}`)}><T v={['이 화풍으로 게임 만들기', 'Make a game in this style']} /></a></section>
+    <nav class="pager"><a href={u(`/styles/${prev.id}/`)}><T v={['이전', 'Previous']} />: <T v={prev.name} /></a><a href={u(`/styles/${next.id}/`)}><T v={['다음', 'Next']} />: <T v={next.name} /></a></nav>
+  </article>
+</Page>
+<script>
+import '../../scripts/play.js';
+const real = document.getElementById('real'), scene = real.querySelector('.play'), picks = document.querySelectorAll('.pick button');
+picks.forEach((b) => b.addEventListener('click', () => {
+  picks.forEach((x) => x.setAttribute('aria-pressed', x === b));
+  scene.dataset.video = b.dataset.video; scene.setAttribute('aria-label', `${b.dataset.name} trailer`); scene.querySelector('img').src = b.dataset.still;
+  real.firstElementChild.replaceWith(scene); real.querySelector('figcaption b').textContent = b.dataset.name;
+}));
+const box = document.getElementById('compare'), over = box.querySelector('.over'), r = box.querySelector('input'), bar = box.querySelector('.bar'), sel = document.getElementById('with');
+const draw = () => { over.style.clipPath = `inset(0 0 0 ${r.value}%)`; bar.style.left = `${r.value}%`; };
+r.oninput = draw; r.value = 62; draw();
+const l = document.documentElement.dataset.l; for (const o of sel.options) o.textContent = o.dataset[l];
+sel.onchange = () => { over.src = box.dataset.base.replace('ID', sel.value); if (+r.value > 80) { r.value = 50; draw(); } };
+</script>

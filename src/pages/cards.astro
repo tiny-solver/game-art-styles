@@ -1,0 +1,34 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import { STYLES } from '../data/styles.js';
+import { KEYWORDS } from '../data/keywords.js';
+import { GAMES } from '../data/games.js';
+import { u, img } from '../data/site.js';
+const data = JSON.stringify({ img: img('ID'), page: u('/styles/ID/'), words: u('/keywords/#ID'),
+  styles: STYLES.map(({ id, cluster, name, line }) => ({ id, cluster, name, line })),
+  keywords: KEYWORDS.map(({ id, axis, name, def }) => ({ id, cluster: axis, name, line: def })),
+  games: GAMES.map(({ name, style, video }) => ({ name, style, video })) }).replace(/</g, '\\u003c');
+---
+<Page at="cards" title={['카드 게임', 'Flashcards']} desc={['그림과 뜻을 보고 화풍과 키워드를 맞히는 카드 게임.', 'Match pictures and meanings to styles and keywords.']}>
+  <section id="start">
+    <h1><T v={['무엇으로 연습할까요?', 'What do you want to practise?']} /></h1>
+    <p class="lead"><T v={['한 판에 열 장입니다. 틀린 카드는 곧 다시 나오고, 맞힌 카드는 점점 뜸하게 나옵니다.', 'Ten cards a round. Missed cards return soon; known cards come back less and less often.']} /></p>
+    <div class="modes">
+      <button data-m="picture"><b><T v={['그림 보고 화풍', 'Picture to style']} /></b><span><T v={['같은 장면의 화풍 이름을 고릅니다.', 'Name the style of the shared scene.']} /></span><em></em></button>
+      <button data-m="game"><b><T v={['게임 보고 화풍', 'Game to style']} /></b><span><T v={['실제 게임이 어느 화풍인지 고릅니다.', 'Say which style a real game belongs to.']} /></span><em></em></button>
+      <button data-m="word"><b><T v={['뜻 보고 키워드', 'Meaning to keyword']} /></b><span><T v={['설명에 맞는 말을 고릅니다.', 'Pick the word that fits the meaning.']} /></span><em></em></button>
+    </div>
+  </section>
+  <section id="round" hidden>
+    <div class="progress"><span id="count"></span><progress id="bar" max="10" value="0"></progress><button id="quit"><T v={['그만하기', 'Stop']} /></button></div>
+    <div id="face" class="face"></div>
+    <div id="choices" class="choices"></div>
+    <div id="answer" class="answer" aria-live="polite" hidden></div>
+  </section>
+  <section id="end" hidden><h1 id="score"></h1><p class="lead" id="advice"></p><div id="missed" class="missed"></div><div class="acts"><button id="again" class="main"><T v={['한 판 더', 'Another round']} /></button><button id="home"><T v={['다른 연습 고르기', 'Choose another set']} /></button></div></section>
+  <script type="application/json" id="data" set:html={data}></script>
+</Page>
+<script>
+import '../scripts/cards.js';
+</script>

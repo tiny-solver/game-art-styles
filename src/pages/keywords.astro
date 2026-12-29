@@ -1,0 +1,17 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import { STYLES, AXES } from '../data/styles.js';
+import { KEYWORDS } from '../data/keywords.js';
+import { u, thumb } from '../data/site.js';
+---
+<Page at="keywords" title={['키워드', 'Keywords']} desc={['게임 화풍을 말할 때 쓰는 키워드와 뜻.', 'Words for talking about game art, with plain definitions.']}>
+  <h1><T v={[`화풍을 말하는 키워드 ${KEYWORDS.length}개`, `${KEYWORDS.length} words for talking about style`]} /></h1>
+  <p class="lead"><T v={['검색하거나 AI에게 그림을 부탁할 때 그대로 쓸 수 있는 말입니다.', 'Use them as they are, in a search or when asking an AI for a picture.']} /> <a href={u('/cards/')}><T v={['카드로 외우기', 'Learn them with flashcards']} /></a></p>
+  <nav class="jump">{AXES.map((a) => <a href={`#axis-${a[0]}`}><T v={[a[1], a[2]]} /></a>)}</nav>
+  {AXES.map((a) => <section class="cluster" id={`axis-${a[0]}`}><h2><T v={[a[1], a[2]]} /></h2><div class="terms">
+    {KEYWORDS.filter((k) => k.axis === a[0]).map((k) => { const uses = STYLES.filter((s) => s.keywords.includes(k.id)).slice(0, 3); return (
+      <div class="term" id={k.id}><h3>{k.name[0] === k.name[1] ? k.name[0] : <><T v={k.name} /><small><T v={[k.name[1], k.name[0]]} /></small></>}</h3><p><T v={k.def} /></p>
+        <div class="uses">{uses.map((s) => <a href={u(`/styles/${s.id}/`)}><img src={thumb(s.id)} width="640" height="360" loading="lazy" alt=""><T v={s.name} /></a>)}</div></div>); })}
+  </div></section>)}
+</Page>

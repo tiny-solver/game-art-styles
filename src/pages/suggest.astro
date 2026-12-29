@@ -1,0 +1,30 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import { INBOX, REPO } from '../data/site.js';
+---
+<Page at="suggest" title={['건의', 'Suggest']} desc={['더 보고 싶은 게임이나 화풍을 알려 주세요.', 'Tell us which game or style to add.']}>
+  <div class="narrow"><h1><T v={['어떤 게임이나 화풍이 더 필요한가요?', 'Which game or style is missing?']} /></h1>
+  <p class="lead"><T v={['이름과 끌린 점을 한두 줄로 적어 주세요. 만든 사람에게 바로 전달됩니다.', 'A name and what drew you to it is enough. It goes straight to the maker.']} /></p>
+  <form id="form" data-to={INBOX}>
+    <label for="text"><T v={['건의 내용', 'Your suggestion']} /></label><textarea id="text" name="text" rows="7" maxlength="1900" required></textarea>
+    <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+    <p class="quiet"><T v={['이름이나 연락처는 적지 마세요. 글은 tinysolver.me 서버에 저장되고 7일 뒤 지워집니다. 따로 답장은 드리지 않습니다.', 'Please leave out names and contact details. Text is stored on the tinysolver.me server and deleted after 7 days. There is no personal reply.']} /> <a href="https://tinysolver.me/privacy"><T v={['개인정보 처리방침', 'Privacy policy']} /></a></p>
+    <button class="main"><T v={['건의 보내기', 'Send suggestion']} /></button><p id="said" role="status"></p>
+  </form>
+  <p><T v={['직접 고치고 싶다면', 'Prefer to change it yourself?']} /> <a href={`${REPO}/issues`}><T v={['GitHub에서 이야기해 주세요', 'Open an issue on GitHub']} /></a></p></div>
+</Page>
+<script>
+const f = document.getElementById('form'), said = document.getElementById('said'), b = f.querySelector('button'), en = document.documentElement.dataset.l === 'en';
+f.onsubmit = async (e) => {
+  e.preventDefault(); const text = f.text.value.trim(); if (!text) return; b.disabled = true; said.textContent = en ? 'Sending' : '보내는 중';
+  try {
+    // text/plain keeps this a simple cross-site request; the server parses the JSON itself.
+    const r = await fetch(f.dataset.to, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ text, kind: 'etc', page: 'game-art-styles', website: f.website.value }), signal: AbortSignal.timeout(15000) });
+    if (r.status === 429) { said.textContent = en ? 'Too many at once. Try again in an hour. Your text is still here.' : '짧은 시간에 여러 번 보냈습니다. 한 시간 뒤 다시 보내 주세요. 글은 그대로 있습니다.'; return; }
+    const j = await r.json(); if (!r.ok || !j.code) throw 0;
+    f.text.value = ''; said.textContent = en ? `Suggestion sent. Number ${j.code}.` : `건의를 보냈습니다. 번호는 ${j.code}입니다.`;
+  } catch { said.textContent = en ? 'Not sent. Check your connection and press Send again. Your text is still here.' : '보내지 못했습니다. 연결을 확인하고 다시 눌러 주세요. 글은 그대로 있습니다.'; }
+  finally { b.disabled = false; }
+};
+</script>
