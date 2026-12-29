@@ -3,4 +3,4 @@ import T from './T.astro';
 import { u } from '../data/site.js';
 const { at } = Astro.props;
 ---
-<nav class="tabs" aria-label="view">{[['mine', ['내 스타일 찾기', 'Find my style']], ['make', ['게임 만들기', 'Make a game']]].map(([p, n]) => <a href={u(`/${p}/`)} aria-current={at === p ? 'page' : undefined}><T v={n} /></a>)}</nav>
+<nav class="tabs" aria-label="view">{[['mine', ['내 스타일 찾기', 'Find my style']], ['shared', ['모두의 스타일', 'Everyone’s styles']], ['make', ['게임 만들기', 'Make a game']]].map(([p, n]) => <a href={u(`/${p}/`)} aria-current={at === p ? 'page' : undefined}><T v={n} /></a>)}</nav>

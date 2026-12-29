@@ -1,0 +1,32 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import MakeTabs from '../components/MakeTabs.astro';
+import { STYLES, u } from '../data/site.js';
+const must = [['mine', ['내가 AI로 만든 그림이고, 남의 캐릭터나 상표, 실제 사람의 얼굴, 개인정보가 들어 있지 않습니다.', 'I made this picture with AI. It contains no one else’s characters or logos, no real person’s face and no personal information.']], ['show', ['이 갤러리에 그림과 고른 조합, 적은 이름을 공개해도 됩니다.', 'You may publish the picture, my combination and the name I entered in this gallery.']], ['age', ['만 14세 이상입니다.', 'I am 14 or older.']]];
+---
+<Page at="share" title={['내 그림 올리기', 'Share my picture']} desc={['AI가 그려 준 그림을 익명이나 원하는 이름으로 갤러리에 남깁니다.', 'Add your AI picture to the gallery, anonymously or under a name.']}>
+  <MakeTabs at="share" />
+  <div class="narrow share" data-api={STYLES}>
+  <h1><T v={['내 그림을 갤러리에 남겨 보세요', 'Add your picture to the gallery']} /></h1>
+  <p class="lead"><T v={['보낸 그림은 만든 사람이 확인한 뒤 ‘모두의 스타일’에 싣습니다. 언제든 직접 내릴 수 있습니다.', 'We look at each picture before it appears in Everyone’s styles. You can take it down yourself at any time.']} /></p>
+  <form id="form" novalidate>
+    <fieldset><legend><T v={['그림', 'Picture']} /></legend>
+      <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><img id="pic" alt="" hidden><span id="hint"><b><T v={['그림 고르기', 'Choose a picture']} /></b><T v={['끌어다 놓거나, 스크린샷을 복사해 이 화면에 붙여 넣어도 됩니다.', 'Or drop it here, or paste a copied screenshot into this page.']} /></span></label></fieldset>
+    <fieldset><legend><T v={['고른 조합', 'Combination']} /></legend><div class="pick" id="combos"></div></fieldset>
+    <fieldset><legend><T v={['그려 준 AI', 'Drawn by']} /></legend><div class="opts">{[['codex', ['Codex', 'Codex']], ['claude', ['Claude', 'Claude']], ['other', ['다른 도구', 'Something else']]].map(([v, n]) => <label><input type="radio" name="tool" value={v}><T v={n} /></label>)}</div></fieldset>
+    <fieldset><legend><T v={['표시할 이름', 'Name to show']} /></legend><div class="opts"><label><input type="radio" name="who" value="anon" checked><T v={['익명', 'Anonymous']} /></label><label><input type="radio" name="who" value="name"><T v={['이름 쓰기', 'Use a name']} /></label></div>
+      <label id="name-row" class="idea" hidden><T v={['별명 (20자까지)', 'Nickname (up to 20 characters)']} /><input id="name" maxlength="20" autocomplete="off"></label></fieldset>
+    <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+    <fieldset class="agree"><legend><T v={['확인해 주세요', 'Please confirm']} /></legend>
+      {must.map(([k, t]) => <label><input type="checkbox" data-agree={k}><span><T v={t} /> <small><T v={['(필수)', '(required)']} /></small></span></label>)}
+      <label><input type="checkbox" data-agree="promo"><span><T v={['타이니솔버의 SNS와 소개 글에도 써도 됩니다.', 'tinysolver may also use it on social media and in articles.']} /> <small><T v={['(선택)', '(optional)']} /></small></span></label></fieldset>
+    <p class="quiet"><T v={['그림의 권리는 그대로 나에게 있습니다. 그림에 담긴 위치와 기기 정보는 지우고 저장합니다. 싣지 않은 그림은 30일 뒤, 실린 그림은 내릴 때 지웁니다.', 'You keep all rights to your picture. Location and device data are removed before we store it. Pictures not shown are deleted after 30 days, and shown ones when you take them down.']} /> <a href="https://tinysolver.me/privacy"><T v={['개인정보 처리방침', 'Privacy policy']} /></a></p>
+    <button class="main"><T v={['그림 보내기', 'Send picture']} /></button><p id="said" role="status"></p>
+  </form>
+  <section id="done" class="done" tabindex="-1" hidden><h2><T v={['보냈습니다. 확인한 뒤 싣겠습니다.', 'Sent. We will look at it and add it.']} /></h2><p><T v={['나중에 내릴 때 필요한 번호입니다. 다시 볼 수 없으니 적어 두세요. 이 브라우저에도 저장했습니다.', 'You need this number to take it down later. We cannot show it again, so write it down. It is also saved in this browser.']} /></p><p class="num" id="num"></p><p class="go"><button class="plain" id="copy-num"><T v={['번호 복사', 'Copy number']} /></button> <a href={u('/shared/')}><T v={['모두의 스타일 보기', 'See everyone’s styles']} /></a></p></section>
+  <section class="step" id="remove"><h2><T v={['내 그림 내리기', 'Remove my picture']} /></h2><p><T v={['보낼 때 받은 번호를 넣으면 바로 지워지고, 갤러리에서는 5분 안에 사라집니다.', 'Enter the number you received. It is deleted right away and leaves the gallery within 5 minutes.']} /></p>
+    <form id="off"><label for="key"><T v={['내리기 번호', 'Removal number']} /></label><div class="acts"><input id="key" list="keys" autocomplete="off" placeholder="XXXX-XXXX-XXXX" maxlength="20"><datalist id="keys"></datalist><button class="plain"><T v={['그림 내리기', 'Remove']} /></button></div><p id="off-said" role="status"></p></form></section>
+  </div>
+</Page>
+<script>import '../scripts/share.js';</script>

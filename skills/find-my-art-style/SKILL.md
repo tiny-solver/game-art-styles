@@ -90,6 +90,12 @@ Add new pieces one at a time and always look at them beside the first finished p
 
 Tune light and colour over the whole screen. Compare with the three words from step 1. List what is unfinished or untested.
 
+## Sharing a picture (optional)
+
+After the person has chosen a picture in step 1, ask once whether they want to add it to the public gallery. If they say no or ignore it, do not ask again.
+
+If yes: save the picture as a JPG (turn SVG or HTML into a picture, or ask them for a screenshot) and give them the file's location with the share page address `https://tiny-solver.github.io/game-art-styles/share/`. They choose a name or stay anonymous, read the conditions and send it themselves. Never upload it, fill in the form or agree on their behalf. Someone reviews each picture before it appears.
+
 ## What to say at the end of each step
 
 Keep it short: the result, where the files are, what the step asked you to say, what you could not check, and the single choice you need.

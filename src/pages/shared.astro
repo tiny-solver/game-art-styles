@@ -1,0 +1,29 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import MakeTabs from '../components/MakeTabs.astro';
+import { STYLES, u } from '../data/site.js';
+---
+<Page at="shared" title={['모두의 스타일', 'Everyone’s styles']} desc={['사람들이 조합을 뽑아 자기 AI로 그린 그림입니다.', 'Pictures people drew with their own AI from a shuffled combination.']}>
+  <MakeTabs at="shared" />
+  <h1><T v={['모두의 스타일', 'Everyone’s styles']} /></h1>
+  <p class="lead"><T v={['조합을 뽑아 자기 AI로 그린 그림입니다. 마음에 드는 조합은 이어받아 바꿔 볼 수 있습니다.', 'Drawn by people with their own AI. Pick up any combination and change it.']} /></p>
+  <p class="go"><a class="cta" href={u('/share/')}><T v={['내 그림 올리기', 'Share my picture']} /></a></p>
+  <p id="note" role="status"><T v={['그림을 불러오는 중입니다.', 'Loading pictures.']} /></p>
+  <div class="shared" id="wall" data-api={STYLES} data-mine={u('/mine/')}></div>
+  <p class="quiet"><T v={['그림의 권리는 올린 사람에게 있습니다. 문제가 있는 그림은 건의로 알려 주세요.', 'Each picture belongs to the person who shared it. Tell us about a problem picture through Suggest.']} /> <a href={`${u('/share/')}#remove`}><T v={['내 그림 내리기', 'Remove my picture']} /></a> <a href={u('/suggest/')}><T v={['건의하기', 'Suggest']} /></a></p>
+</Page>
+<script>
+import { L, rule, valid, pack } from '../scripts/combo.js';
+const wall = document.getElementById('wall'), note = document.getElementById('note'), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+try {
+  const r = await fetch(wall.dataset.api, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw 0;
+  const { styles } = await r.json();
+  if (!styles.length) note.textContent = L ? 'No pictures yet. Yours could be the first.' : '아직 그림이 없습니다. 첫 그림을 남겨 보세요.'; else note.remove();
+  wall.append(...styles.map((s) => {
+    const c = { ...s.combo, own: s.own }, ok = valid(c), src = `${wall.dataset.api}/img/${s.id}.jpg`, who = s.name || (L ? 'Anonymous' : '익명'), by = { codex: 'Codex', claude: 'Claude' }[s.tool];
+    return el('figure', {}, el('a', { href: src }, el('img', { src, width: s.w, height: s.h, loading: 'lazy', alt: ok ? rule(c) : (L ? `Picture by ${who}` : `${who}의 그림`) })),
+      el('figcaption', {}, el('b', { textContent: who }), by ? el('span', { className: 'quiet', textContent: L ? ` drawn with ${by}` : ` ${by}로 그림` }) : '', ok ? el('p', { textContent: rule(c) }) : '', ok ? el('a', { href: `${wall.dataset.mine}#${pack(c)}`, textContent: L ? 'Start from this combination' : '이 조합 이어받기' }) : ''));
+  }));
+} catch { note.textContent = L ? 'Pictures could not be loaded. Please try again later.' : '그림을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'; }
+</script>
