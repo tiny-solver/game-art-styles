@@ -6,6 +6,7 @@ import { KEYWORDS } from '../src/data/keywords.js';
 import { RULES } from '../src/data/rules.js';
 import { PICKS, PICK_RULES } from '../src/data/shop.js';
 import { ARTS, CROSS, FED, ERAS } from '../src/data/history.js';
+import { FIELDS, STEPS, APART, LEADS, SOLO } from '../src/data/process.js';
 import { TREE, MIX, leaves } from '../src/data/tree.js';
 const bad = []; const set = (a) => new Set(a);
 const styles = set(STYLES.map((s) => s.id)), words = set(KEYWORDS.map((k) => k.id));
@@ -34,5 +35,7 @@ const arts = ARTS.map((a) => a.id); ARTS.forEach((a) => ['name', 'when', 'gave']
 for (const id of styles) if (!FED[id] || FED[id].some((a) => !arts.includes(a))) bad.push(`history: arts of ${id}`);
 const told = ERAS.flatMap((e) => { pair(e[0], 'era'); pair(e[1], 'era'); return e[2]; }); told.forEach(([y, g, , note], i) => { pair(note, g); if (i && y < told[i - 1][0]) bad.push(`history: ${g} is out of order`); }); for (const id of styles) if (told.filter((x) => x[2] === id).length !== 1) bad.push(`history: ${id} must appear once`);
 for (const p of PICKS) { pair(p.name, p.id); pair(p.what, p.id); if (p.note) pair(p.note, p.id); }
+for (const s of STEPS) { ['name', 'ask', 'note'].forEach((k) => pair(s[k], `step ${s.id}`)); for (const [f] of FIELDS) { const c = s[f]; pair(c.out, `step ${s.id} ${f}`); pair(c.how, `step ${s.id} ${f}`); const p = c.pic || s.pic; if (!p || !existsSync(new URL(`../public/img/${p}.webp`, import.meta.url))) bad.push(`step ${s.id} ${f}: no picture`); if (c.style && !styles.has(c.style)) bad.push(`step ${s.id}: style`); } }
+[...FIELDS, ...APART, ...LEADS, ...SOLO].flat().filter(Array.isArray).forEach((p) => pair(p, 'process')); if (SOLO.some((x, i) => x[0] !== STEPS[i]?.id)) bad.push('process: solo steps');
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log(`${STYLES.length} styles, ${GAMES.length} games, ${KEYWORDS.length} keywords: ok`);

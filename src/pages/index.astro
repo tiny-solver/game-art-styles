@@ -17,7 +17,7 @@ const strips = order.map((id) => STYLES.find((s) => s.id === id));
     </div>
     <div class="now" aria-live="polite">{strips.map((s) => <p hidden><b><T v={s.name} /></b> <T v={s.line} /> <a href={u(`/styles/${s.id}/`)}><T v={['자세히 보기', 'Look closer']} /></a></p>)}</div>
   </section>
-  <nav class="jump" aria-label="clusters">{CLUSTERS.map((c) => <a href={`#${c[0]}`}><T v={[c[1], c[2]]} /></a>)}<a href={u('/tree/')}><b><T v={['뿌리부터 보기', 'See the family tree']} /></b></a><a href={u('/time/')}><b><T v={['시대순으로 보기', 'Read it through time']} /></b></a><a href={u('/sort/')}><b><T v={['다른 규칙으로 묶기', 'Group them another way']} /></b></a></nav>
+  <nav class="jump" aria-label="clusters">{CLUSTERS.map((c) => <a href={`#${c[0]}`}><T v={[c[1], c[2]]} /></a>)}<a href={u('/tree/')}><b><T v={['뿌리부터 보기', 'See the family tree']} /></b></a><a href={u('/time/')}><b><T v={['시대순으로 보기', 'Read it through time']} /></b></a><a href={u('/process/')}><b><T v={['제작 공정 보기', 'See how it is made']} /></b></a><a href={u('/sort/')}><b><T v={['다른 규칙으로 묶기', 'Group them another way']} /></b></a></nav>
   {CLUSTERS.map((c) => { const list = STYLES.filter((s) => s.cluster === c[0]); const names = GAMES.filter((g) => list.some((s) => s.id === g.style)); return (
     <section class="cluster" id={c[0]}>
       <div class="head"><h2><T v={[c[1], c[2]]} /></h2><p><T v={[c[3], c[4]]} /></p>

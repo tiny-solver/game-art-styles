@@ -22,6 +22,7 @@ Needs Node 22.23 or later. `npm run build` checks the data and writes a static s
 | A keyword | One line in `src/data/keywords.js` |
 | A way to group the cards | One entry in `src/data/rules.js`; every style must appear once |
 | A game in the time line, or which arts fed a style | `src/data/history.js`; every style must appear once |
+| A step in how games, animation and film are made | `src/data/process.js` |
 | A fork in the family tree | `src/data/tree.js`; every style must be a leaf once |
 | A tool for making games | One entry in `src/data/shop.js`, after reading its licence |
 | A style | One entry in `src/data/styles.js`, plus a 16:9 PNG passed through `node scripts/images.mjs <folder>` |

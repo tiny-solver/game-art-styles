@@ -8,7 +8,7 @@ import { u, REPO } from '../data/site.js';
 const { title, desc, at = '', image = '/img/share.jpg' } = Astro.props;
 const site = ['게임 아트 스타일', 'Game Art Styles'];
 const full = title.map((t, i) => (t === site[i] ? t : `${t} | ${site[i]}`));
-const nav = [['', ['화풍', 'Styles']], ['games', ['게임', 'Games']], ['tree', ['분류', 'Sort']], ['keywords', ['키워드', 'Keywords']], ['cards', ['카드', 'Cards']], ['make', ['만들기', 'Make']], ['suggest', ['건의', 'Suggest']]];
+const nav = [['', ['화풍', 'Styles']], ['games', ['게임', 'Games']], ['tree', ['분류', 'Sort']], ['process', ['공정', 'Process']], ['keywords', ['키워드', 'Keywords']], ['cards', ['카드', 'Cards']], ['make', ['만들기', 'Make']], ['suggest', ['건의', 'Suggest']]];
 const share = new URL(u(image), Astro.site);
 ---
 <!doctype html>

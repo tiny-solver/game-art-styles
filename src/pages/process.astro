@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import { FIELDS, STEPS, APART, LEADS, SOLO, SOURCES } from '../data/process.js';
+import { u, img, thumb } from '../data/site.js';
+const field = (id) => FIELDS.find((f) => f[0] === id)[1], step = (id) => STEPS.find((s) => s.id === id);
+---
+<Page at="process" title={['아트 디렉션 공정', 'The art direction process']} desc={['같은 장면이 게임, 애니메이션, 영화에서 완성되기까지 여섯 단계를 나란히 봅니다.', 'Six steps from idea to screen, side by side for games, animation and film.']}>
+  <h1><T v={['한 장면이 화면에 오르기까지', 'How one scene reaches the screen']} /></h1>
+  <p class="lead"><T v={['같은 장면을 게임, 애니메이션, 영화로 만든다고 해 봅시다. 여섯 단계는 닮았고, 단계마다 만드는 것은 다릅니다.', 'Say the same scene is made as a game, an animation and a film. The six steps are alike. What gets made at each one is not.']} /></p>
+  <div class="filter fields" role="group" aria-label="field">{FIELDS.map(([id, n], i) => <button data-field={id} aria-pressed={i === 0 ? 'true' : 'false'}><T v={n} /></button>)}</div>
+  <ol class="process" data-show="game">
+    {STEPS.map((s, i) => <li id={s.id}>
+      <header><span class="no">{i + 1}</span><div><h2><T v={s.name} /></h2><p class="asks"><T v={s.ask} /></p></div><p><T v={s.note} /></p></header>
+      {s.pic && <img class="shared" src={img(s.pic)} srcset={`${thumb(s.pic)} 640w, ${img(s.pic)} 1536w`} sizes="(max-width:700px) 94vw, 56vw" width="1536" height="864" loading={i ? 'lazy' : 'eager'} decoding="async" alt="">}
+      <div class="lanes">{FIELDS.map(([id, n]) => { const c = s[id]; return <section data-lane={id}>{c.pic && <img src={thumb(c.pic)} srcset={`${thumb(c.pic)} 640w, ${img(c.pic)} 1536w`} sizes="(max-width:700px) 94vw, 31vw" width="640" height="360" loading="lazy" decoding="async" alt="">}<p class="quiet"><T v={n} /></p><h3><T v={c.out} /></h3><p><T v={c.how} /></p>{c.style && <a href={u(`/styles/${c.style}/`)}><T v={['이 화풍 자세히 보기', 'Look closer at this style']} /></a>}</section>; })}</div>
+    </li>)}
+  </ol>
+  <section class="step"><h2><T v={['세 분야를 가르는 것', 'What sets the three apart']} /></h2>
+    <div class="apart">{APART.map(([id, head, why, turn]) => <div><p class="quiet"><T v={field(id)} /></p><h3><T v={head} /></h3><p><T v={why} /></p><p><b><T v={['되돌리기 어려워지는 때', 'When it gets hard to go back']} /></b><br><T v={turn} /></p></div>)}</div></section>
+  <section class="step"><h2><T v={['화면의 생김새는 누가 이끄나', 'Who leads the look']} /></h2><p class="lead"><T v={['같은 ‘아트 디렉터’라도 분야마다 앉은 자리가 다릅니다.', 'The title “art director” means a different seat in each field.']} /></p>
+    <dl class="leads">{LEADS.map(([where, who, what]) => <div><dt><T v={where} /><b><T v={who} /></b></dt><dd><T v={what} /></dd></div>)}</dl></section>
+  <section class="step"><h2><T v={['혼자 만드는 게임이라면', 'If you are making a game alone']} /></h2><p class="lead"><T v={['같은 여섯 단계를 작게 줄여서 하면 됩니다.', 'Do the same six steps, only smaller.']} /></p>
+    <ol class="solo">{SOLO.map(([id, what, to, label]) => <li><h3><T v={step(id).name} /></h3><p><T v={what} /> {to && <a href={u(to)}><T v={label} /></a>}</p></li>)}</ol>
+    <p><a class="cta" href={u('/make/')}><T v={['내 게임 만들기', 'Make my game']} /></a></p></section>
+  <p class="think"><T v={['그림은 모두 단계를 설명하려고 AI로 그린 것이며 실제 제작 현장이 아닙니다. 순서와 직책은 회사마다 다르고, 실제로는 앞 단계로 자주 되돌아갑니다. 세 분야를 가르는 점과 되돌리기 어려운 때는 이 갤러리의 해석입니다.', 'Every picture was made with AI to explain a step; none shows a real production. Order and job titles differ by studio, and teams often go back a step. What sets the fields apart, and when it gets hard to go back, is our reading.']} /> <a href={u('/suggest/')}><T v={['틀린 곳을 알려 주세요', 'Tell us what is wrong']} /></a></p>
+  <details class="sources"><summary><T v={['참고한 자료', 'Sources']} /></summary><ul>{SOURCES.map(([n, h]) => <li><a href={h}>{n}</a></li>)}</ul></details>
+</Page>
+<script>
+// Wide screens show all three fields; on a phone the buttons choose one.
+const list = document.querySelector('.process'), bs = document.querySelectorAll('[data-field]');
+bs.forEach((b) => { b.onclick = () => { list.dataset.show = b.dataset.field; bs.forEach((x) => x.setAttribute('aria-pressed', x === b)); }; });
+</script>
