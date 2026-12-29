@@ -1,0 +1,21 @@
+---
+import Page from '../layouts/Page.astro';
+import T from '../components/T.astro';
+import SortTabs from '../components/SortTabs.astro';
+import { STYLES } from '../data/styles.js';
+import { ARTS, CROSS, ERAS, FED } from '../data/history.js';
+import { u, thumb } from '../data/site.js';
+const art = (id) => ARTS.find((a) => a.id === id), style = (id) => STYLES.find((s) => s.id === id);
+---
+<Page at="time" title={['화풍의 역사', 'A history of styles']} desc={['게임보다 오래된 예술부터 2026년까지, 게임 화풍을 시대순으로 봅니다.', 'Game art in order of time, from the arts older than games up to 2026.']}>
+  <SortTabs at="time" />
+  <h1><T v={['동굴 벽에서 게임 화면까지', 'From cave walls to game screens']} /></h1>
+  <p class="lead"><T v={['게임은 어디에서 왔을까요? 먼저 있던 예술에서 시작해 시대순으로 내려갑니다.', 'Where did games come from? Start with the arts that were already here and read down through time.']} /></p>
+  <section class="era before"><header><h2><T v={['게임 이전, 다섯 가지 예술', 'Before games: five arts']} /></h2><p><T v={['게임은 빈손으로 시작하지 않았습니다. 화풍마다 어느 예술이 스몄는지 짚어 봤습니다.', 'Games did not start from nothing. Here is our guess at which arts run through which styles.']} /></p></header>
+    <ol class="arts">{ARTS.map((a) => <li><h3><T v={a.name} /></h3><p class="quiet"><T v={a.when} /></p><p><T v={a.gave} /></p><div class="fed-by">{STYLES.filter((s) => FED[s.id].includes(a.id)).map((s) => <a href={u(`/styles/${s.id}/`)}><img src={thumb(s.id)} width="640" height="360" loading="lazy" decoding="async" alt=""><T v={s.name} /></a>)}</div></li>)}</ol>
+    <h3><T v={['예술끼리도 서로 배웠습니다', 'The arts learned from each other too']} /></h3>
+    <ul class="cross">{CROSS.map(([a, b, why]) => <li><b><T v={art(a).name} /></b> <i aria-hidden="true"></i> <b><T v={art(b).name} /></b><p><T v={why} /></p></li>)}</ul></section>
+  {ERAS.map(([name, lead, list]) => <section class="era"><header><h2><T v={name} /></h2><p><T v={lead} /></p></header>
+    <ol class="years">{list.map(([year, game, id, note]) => { const s = id && style(id); return <li><time>{year}</time><div class="what"><h3>{game}</h3><p><T v={note} /></p>{s && <p class="quiet"><T v={FED[id].length ? ['스민 예술: ' + FED[id].map((x) => art(x).name[0]).join(', '), 'Fed by: ' + FED[id].map((x) => art(x).name[1]).join(', ')] : ['게임 기계 안에서 태어난 화풍', 'Born inside the machine']} /></p>}</div>{s && <a class="shot" href={u(`/styles/${id}/`)}><img src={thumb(id)} width="640" height="360" loading="lazy" decoding="async" alt=""><T v={s.name} /></a>}</li>; })}</ol></section>)}
+  <p class="think"><T v={['게임은 그 화풍을 일찍 보여 준 예이며 최초라는 뜻은 아닙니다. 그림은 이 갤러리의 AI 컨셉아트이지 그 게임의 화면이 아닙니다. 연도는 2026년 12월 29일 위키백과와 Steam에서 확인했고, 어느 예술이 스몄는지는 이 갤러리의 추측입니다.', 'Each game is an early example, not a claim of being first. Pictures are this gallery’s AI concept art, not scenes from those games. Years were checked on Wikipedia and Steam on 29 December 2026. Which arts fed which styles is our own guess.']} /> <a href={u('/suggest/')}><T v={['틀린 곳을 알려 주세요', 'Tell us what is wrong']} /></a></p>
+</Page>

@@ -6,6 +6,7 @@ export const GAMES = [
 ['lit-pixel','REPLACED','platformer','YheMqHoeHVc',2],
 ['hd-2d','OCTOPATH TRAVELER II','rpg','XMpWElRyoxg',2],['hd-2d','TRIANGLE STRATEGY','strategy','wqv3Es1oJyE',3],
 ['voxel','Minecraft','sim','jwCKCu3I8tk',2],['voxel','Teardown','action','ttwBelIlLv8',1],
+['sprite-stack','Detective Fantasia: EXCALIMURDER','adventure','73KS5PboS0c',1],['sprite-stack','Wee Boats','adventure','4FMtJss4pOA',3],
 ['ps1-retro','SIGNALIS','horror','QgkiQn0XG4I',2],['ps1-retro','Crow Country','horror','RN_1xSqGFLY',1],
 ['rubber-hose','Cuphead','action','KAriv93tzI0',1],
 ['painted-2d','Hollow Knight','platformer','UAO2urG23S4',0],['painted-2d','Ori and the Will of the Wisps','platformer','SuDYRZijXws',2],['painted-2d','Unicorn Overlord','strategy','kX1Kn5OjELU',2],
@@ -41,6 +42,7 @@ const LEAD = { 'pixel-art':'Stardew Valley', 'ps1-retro':'Crow Country', 'painte
 export const gamesOf = (style) => { const a = GAMES.filter((g) => g.style === style), l = a.find((g) => g.name === LEAD[style]); return l ? [l, ...a.filter((g) => g !== l)] : a; };
 // Open tools worth opening next to a style.
 export const TOOLS = {
+ 'sprite-stack': [['ply2d','https://github.com/danielwh2/ply2d','AI 에이전트가 단면을 쌓아 돌려 볼 수 있는 도트 그림을 만들게 하는 도구. MIT 라이선스입니다.','Lets AI agents build pixel art stacks you can spin. MIT licensed.']],
  'hd-2d': [['Lumina','https://github.com/neimad-mp/Lumina','three.js로 만든 HD-2D 엔진 겸 게임. 코드 구조를 읽는 참고용이며, 라이선스 표시가 없어 가져다 쓰려면 제작자 허락이 필요합니다.','An HD-2D engine and game built on three.js. Read it for structure; it has no licence, so ask the author before reusing code.']],
  'lit-pixel': [['pixelcore','https://github.com/xikhar/pixelcore','AI 에이전트가 빛과 깊이가 있는 픽셀 아트를 만들게 하는 도구. MIT 라이선스입니다.','A skill that lets AI agents build pixel art with light and depth. MIT licensed.']],
 };

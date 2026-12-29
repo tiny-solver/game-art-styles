@@ -33,7 +33,7 @@ const share = new URL(u(image), Astro.site);
 <a class="skip" href="#main"><T v={['본문으로', 'Skip to content']} /></a>
 <header class="top">
   <a class="brand" href={u('/')}><T v={site} /></a>
-  <nav>{nav.map(([p, n]) => <a href={u(p ? `/${p}/` : '/')} aria-current={at === p || (p === 'tree' && at === 'sort') ? 'page' : undefined}><T v={n} /></a>)}</nav>
+  <nav>{nav.map(([p, n]) => <a href={u(p ? `/${p}/` : '/')} aria-current={at === p || (p === 'tree' && ['sort', 'time'].includes(at)) ? 'page' : undefined}><T v={n} /></a>)}</nav>
 </header>
 <main id="main"><slot /></main>
 <footer>

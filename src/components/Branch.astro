@@ -2,6 +2,7 @@
 import T from './T.astro';
 import { STYLES } from '../data/styles.js';
 import { MIX, leaves } from '../data/tree.js';
+import { FED } from '../data/history.js';
 import { thumb } from '../data/site.js';
 const { node } = Astro.props;
 const twig = typeof node.kids[0] === 'string';
@@ -9,5 +10,5 @@ const twigs = twig ? 1 : node.kids.length;
 ---
 <li class:list={['branch', { twig }]} style={`--w:${twigs}`} data-id={node.id} data-n={leaves(node).length} data-name={node.name.join('|')}>
   <div class="knot"><b><T v={node.name} /></b>{node.early && <small>{node.early[0]} <span>{node.early[1]}</span></small>}</div>
-  <ul>{node.kids.map((k) => { if (typeof k !== 'string') return <Astro.self node={k} />; const s = STYLES.find((x) => x.id === k); return <li class="leaf"><button data-leaf={k} data-name={s.name.join('|')} data-mix={MIX[k]?.[0]} data-gives={MIX[k]?.[1].join('|')} aria-pressed="false"><img src={thumb(k)} width="640" height="360" alt=""><T v={s.name} /></button></li>; })}</ul>
+  <ul>{node.kids.map((k) => { if (typeof k !== 'string') return <Astro.self node={k} />; const s = STYLES.find((x) => x.id === k); return <li class="leaf"><button data-leaf={k} data-name={s.name.join('|')} data-fed={FED[k].join(' ')} data-mix={MIX[k]?.[0]} data-gives={MIX[k]?.[1].join('|')} aria-pressed="false"><img src={thumb(k)} width="640" height="360" alt=""><T v={s.name} /></button></li>; })}</ul>
 </li>

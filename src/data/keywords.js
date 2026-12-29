@@ -13,6 +13,7 @@ k('scale-contrast','shape',['크기 대비','Scale contrast'],['큰 것 옆에 �
 k('low-poly-budget','shape',['폴리곤 예산','Polygon budget'],['모델 하나에 쓸 면의 수를 미리 정해 두는 일','Deciding in advance how many faces a model may use']),
 k('modular-kit','shape',['모듈 조각','Modular kit'],['벽, 지붕, 길을 규격에 맞춰 만들어 이리저리 조립하는 방법','Walls, roofs and roads made to one grid so they can be reassembled']),
 k('kitbash','shape',['킷배시','Kitbashing'],['이미 있는 부품을 섞어 새 모델을 빨리 만드는 방법','Combining existing parts to make a new model quickly']),
+k('slice-stack','shape',['단면 쌓기','Slice stacking'],['물체를 가로로 썬 그림을 조금씩 어긋나게 겹쳐 입체로 보이게 하는 방법','Layering horizontal slices with a small offset so flat drawings look solid']),
 k('voxel-grid','shape',['복셀','Voxel'],['화면의 픽셀처럼 공간을 채우는 작은 정육면체','A small cube that fills space the way a pixel fills a screen']),
 k('layer-split','shape',['레이어 분리','Layer separation'],['따로 움직일 부분을 나누고 가려진 곳까지 그려 두는 일','Splitting art into moving parts and painting what lies hidden behind them']),
 k('palette','colour',['팔레트','Palette'],['작품에서 쓰기로 정한 색의 묶음','The set of colours a project agrees to use']),

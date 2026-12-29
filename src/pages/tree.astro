@@ -3,17 +3,19 @@ import Page from '../layouts/Page.astro';
 import T from '../components/T.astro';
 import Branch from '../components/Branch.astro';
 import SortTabs from '../components/SortTabs.astro';
-import { TREE, ROOTS } from '../data/tree.js';
+import { STYLES } from '../data/styles.js';
+import { TREE } from '../data/tree.js';
+import { ARTS } from '../data/history.js';
 import { u } from '../data/site.js';
 ---
-<Page at="sort" title={['화풍의 나무', 'Tree of styles']} desc={['게임 화풍 33가지가 어디에서 갈라졌는지 뿌리부터 봅니다.', 'See where 33 game art styles branched off, starting from the roots.']}>
+<Page at="sort" title={['화풍의 나무', 'Tree of styles']} desc={[`게임 화풍 ${STYLES.length}가지가 어디에서 갈라졌는지 뿌리부터 봅니다.`, `See where ${STYLES.length} game art styles branched off, starting from the roots.`]}>
   <SortTabs at="tree" />
-  <div class="split"><div><h1><T v={['한 뿌리에서 갈라진 33가지 화풍', '33 styles, one set of roots']} /></h1>
-  <p class="lead"><T v={['화풍 둘을 누르면 어디에서 갈라졌는지 보입니다.', 'Press two styles to see where they split.']} /></p></div>
+  <div class="split"><div><h1><T v={[`한 뿌리에서 갈라진 ${STYLES.length}가지 화풍`, `${STYLES.length} styles, one set of roots`]} /></h1>
+  <p class="lead"><T v={['화풍 둘을 누르면 어디에서 갈라졌는지 보입니다. 뿌리를 누르면 그 예술이 스민 화풍이 켜집니다.', 'Press two styles to see where they split, or press a root to light up the styles it fed.']} /></p></div>
   <div class="kin" id="kin" role="status"></div></div>
   <div class="tree" id="tree" data-base={u('/styles/')}>
     <svg aria-hidden="true"></svg>
-    <ul class="roots">{ROOTS.map((r) => <li><T v={r} /></li>)}</ul>
+    <ul class="roots">{ARTS.map((a) => <li><button data-art={a.id} data-name={a.name.join('|')} data-gave={a.gave.join('|')} aria-pressed="false"><T v={a.name} /></button></li>)}</ul>
     <ul class="grow"><Branch node={TREE} /></ul>
     <svg class="over" aria-hidden="true"></svg>
   </div>

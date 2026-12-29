@@ -8,7 +8,7 @@ import { u, img } from '../data/site.js';
 const order = ['lit-pixel', 'watercolor', 'comic-ink', 'papercraft', 'cel-anime', 'one-bit', 'photoreal-cinematic', 'ink-wash', 'neon-vector'];
 const strips = order.map((id) => STYLES.find((s) => s.id === id));
 ---
-<Page title={['게임 아트 스타일', 'Game Art Styles']} desc={['AI 컨셉아트와 실제 게임 장면을 나란히 보며 33가지 화풍을 익히는 갤러리.', '33 game art styles: AI concept art beside scenes from real games.']}>
+<Page title={['게임 아트 스타일', 'Game Art Styles']} desc={[`AI 컨셉아트와 실제 게임 장면을 나란히 보며 ${STYLES.length}가지 화풍을 익히는 갤러리.`, `${STYLES.length} game art styles: AI concept art beside scenes from real games.`]}>
   <section class="hero">
     <h1><T v={[`한 장면, ${STYLES.length}가지 게임 화풍`, `One scene, ${STYLES.length} game art styles`]} /></h1>
     <p class="lead"><T v={['조각을 눌러 넓혀 보세요. 무엇이 바뀌고 무엇이 그대로인지 보면 화풍이 보입니다.', 'Press a strip to widen it. What changes and what stays is the style.']} /></p>
@@ -17,7 +17,7 @@ const strips = order.map((id) => STYLES.find((s) => s.id === id));
     </div>
     <div class="now" aria-live="polite">{strips.map((s) => <p hidden><b><T v={s.name} /></b> <T v={s.line} /> <a href={u(`/styles/${s.id}/`)}><T v={['자세히 보기', 'Look closer']} /></a></p>)}</div>
   </section>
-  <nav class="jump" aria-label="clusters">{CLUSTERS.map((c) => <a href={`#${c[0]}`}><T v={[c[1], c[2]]} /></a>)}<a href={u('/tree/')}><b><T v={['뿌리부터 보기', 'See the family tree']} /></b></a><a href={u('/sort/')}><b><T v={['다른 규칙으로 묶기', 'Group them another way']} /></b></a></nav>
+  <nav class="jump" aria-label="clusters">{CLUSTERS.map((c) => <a href={`#${c[0]}`}><T v={[c[1], c[2]]} /></a>)}<a href={u('/tree/')}><b><T v={['뿌리부터 보기', 'See the family tree']} /></b></a><a href={u('/time/')}><b><T v={['시대순으로 보기', 'Read it through time']} /></b></a><a href={u('/sort/')}><b><T v={['다른 규칙으로 묶기', 'Group them another way']} /></b></a></nav>
   {CLUSTERS.map((c) => { const list = STYLES.filter((s) => s.cluster === c[0]); const names = GAMES.filter((g) => list.some((s) => s.id === g.style)); return (
     <section class="cluster" id={c[0]}>
       <div class="head"><h2><T v={[c[1], c[2]]} /></h2><p><T v={[c[3], c[4]]} /></p>

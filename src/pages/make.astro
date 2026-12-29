@@ -4,6 +4,7 @@ import T from '../components/T.astro';
 import { STYLES, AXES } from '../data/styles.js';
 import { GENRES } from '../data/games.js';
 import { PICKS, PICK_RULES, CHECKED } from '../data/shop.js';
+import Icon from '../components/Icon.astro';
 import Sorter from '../components/Sorter.astro';
 import { img } from '../data/site.js';
 const start = ['ink-wash', 'toy-3d', 'storybook-toon', 'lit-pixel', 'papercraft', 'hd-2d'];
@@ -21,8 +22,16 @@ const data = JSON.stringify({ img: img('ID').replace('.webp', '-s.webp'), axes: 
     <p class="quiet"><T v={[`${CHECKED}에 원본 설명과 이용 조건을 읽고 고른 후보입니다. 아직 타이니솔버가 직접 써 본 도구는 아닙니다. 고르지 않아도 됩니다.`, `Candidates chosen on ${CHECKED} by reading each source and licence. tinysolver has not used them yet. You can skip this.`]} /></p>
     <Sorter id="tools" rules={PICK_RULES}>{PICKS.map((p) => <div class="card tool-card" data-card={p.id} data-name={p.name.join('|')}><label><input type="checkbox" value={p.id}><b><T v={p.name} /></b></label><p><T v={p.what} /></p>{p.note && <p class="quiet"><T v={p.note} /></p>}<p class="quiet"><a href={p.url}>{p.by}</a> {p.licence || <T v={['이용 조건 표시 없음', 'No licence shown']} />}</p></div>)}</Sorter></section>
   <section class="brief"><h2><T v={['내 AI와 게임 만들기', 'Make it with your AI']} /></h2>
-    <p><T v={['아래 글이 새 대화의 입력 칸에 들어갑니다. 읽고 보내면 만들기 시작합니다.', 'This text goes into a new chat. Read it, send it, and your AI starts building.']} /></p>
-    <div class="acts go"><button class="main" data-app="app"><T v={['Claude 앱에서 만들기', 'Make it in the Claude app']} /></button><button class="main" data-app="gpt"><T v={['ChatGPT에서 만들기', 'Make it in ChatGPT']} /></button><button class="plain" data-app="web"><T v={['웹에서 Claude 열기', 'Claude on the web']} /></button><button class="plain" id="copy"><T v={['글 복사', 'Copy text']} /></button></div><p id="said" role="status"></p>
+    <p><T v={['누르면 컴퓨터에 설치된 앱의 새 대화에 아래 글이 들어갑니다. 읽고 보내면 만들기 시작합니다.', 'Opens a new chat in the app on your computer with this text in it. Read it, send it, and your AI starts building.']} /></p>
+    <div class="acts go">{[['claude', ['Claude 앱에서 만들기', 'Make it in Claude']], ['codex', ['Codex 앱에서 만들기', 'Make it in Codex']], ['antigravity', ['Antigravity에 붙여 넣기', 'Paste into Antigravity']]].map(([id, n]) => <button class="main app" data-app={id}><Icon of={id} /><T v={n} /></button>)}<button class="plain app" id="copy"><Icon of="copy" /><T v={['글 복사', 'Copy text']} /></button></div>
+    <p class="acts"><button class="text" id="noapp"><T v={['앱이 없거나 열리지 않나요?', 'No app, or nothing opened?']} /></button><span id="said" role="status"></span></p>
+    <dialog id="help" aria-labelledby="help-title">
+      <h2 id="help-title"></h2><p id="help-why"></p>
+      <div class="filter" id="help-app" role="group" aria-label="app">{[['claude', 'Claude'], ['codex', 'Codex'], ['antigravity', 'Antigravity']].map(([id, n]) => <button data-help={id}><Icon of={id} />{n}</button>)}</div>
+      <ol id="help-steps"></ol>
+      <div class="acts"><a class="cta" id="help-get" target="_blank" rel="noopener"></a><button class="plain app" id="help-copy"><Icon of="copy" /><T v={['글 복사', 'Copy text']} /></button><button class="plain" id="help-web"></button><button class="plain" id="help-close"><T v={['닫기', 'Close']} /></button></div>
+      <p id="help-said" role="status"></p>
+    </dialog>
     <pre id="brief"></pre></section>
   <script type="application/json" id="data" set:html={data}></script>
 </Page>
@@ -51,13 +60,44 @@ function draw() {
   const lines = sels.map((s, i) => { const st = D.styles.find((x) => x.id === s.value); rows[i].querySelector('img').src = D.img.replace('ID', st.id); rows[i].querySelector('p').textContent = st.axes[i][L]; return `- ${D.axes[i][1 + L]}: ${st.axes[i][L]} (${st.name[L]})`; });
   out.textContent = text(lines); said.textContent = ''; try { localStorage.setItem(KEY, JSON.stringify(sels.map((s) => s.value))); } catch {}
 }
-// These links only fill the input box. A web page cannot see which apps are installed, so the web link is always offered too.
-const url = { app: (q) => `claude://claude.ai/new?q=${q}`, web: (q) => `https://claude.ai/new?q=${q}`, gpt: (q) => `https://chatgpt.com/?prompt=${q}` };
+// The app links only fill the input box; the person still sends. A web page cannot see which apps are installed,
+// so when the page keeps focus after a press we explain what to do instead of jumping to the web version.
+const APPS = {
+  claude: { name: 'Claude', open: (q) => `claude://claude.ai/new?q=${q}`, web: (q) => `https://claude.ai/new?q=${q}`, site: 'Claude', get: 'https://claude.com/download' },
+  codex: { name: 'Codex', open: (q) => `codex://threads/new?prompt=${q}`, web: (q) => `https://chatgpt.com/?prompt=${q}`, site: 'ChatGPT', get: 'https://chatgpt.com/download/' },
+  // Antigravity has no documented link that fills a prompt yet. Add `open` here when it does.
+  antigravity: { name: 'Antigravity', get: 'https://antigravity.google/download' },
+};
+const at = (id) => document.getElementById(id), help = at('help'), paste = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V';
+// Copying needs a press, so a failed copy later must not hide one that already worked.
+let copied = '';
+const copy = async () => { const t = out.textContent; try { await navigator.clipboard.writeText(t); copied = t; } catch {} return copied === t; };
+const tell = (ok) => { at('help-said').classList.toggle('bad', !ok); at('help-said').textContent = ok ? (L ? 'The text is copied and ready to paste.' : '만들기 글을 복사해 뒀습니다. 바로 붙여 넣으면 됩니다.') : L ? 'Not copied yet. Press “Copy text” here first.' : '아직 복사되지 않았습니다. 여기서 ‘글 복사’를 먼저 눌러 주세요.'; };
+let shown = 'claude';
+function explain(id, tried) {
+  shown = id; const a = APPS[id];
+  at('help-title').textContent = !a.open ? (L ? 'Paste it into Antigravity' : 'Antigravity에는 직접 붙여 넣으세요') : tried ? (L ? `Did the ${a.name} app open?` : `${a.name} 앱이 열리지 않았나요?`) : L ? `Use the ${a.name} app` : `${a.name} 앱으로 만들기`;
+  at('help-why').textContent = !a.open ? (L ? 'It has no link yet that fills in the text for you.' : '아직 글을 자동으로 채워 여는 방법이 없습니다.')
+    : L ? `Making a game takes a computer that can save files and run them. ${a.site} on the web may manage only a small one-page game, or stop partway. The app is the better choice.` : `게임을 만들려면 파일을 저장하고 실행할 컴퓨터가 필요합니다. 웹 ${a.site}에서는 한 화면짜리 작은 게임에 그치거나 중간에 멈출 수 있어 앱을 권합니다.`;
+  const app = L ? [`Install ${a.name} and open it.`, 'Start a new chat.', `Click the box where you type a message, press ${paste}, then send.`] : [`${a.name}를 설치하고 엽니다.`.replace('Codex를', 'Codex(ChatGPT 데스크톱 앱)을'), '새 대화를 시작합니다.', `메시지를 쓰는 빈칸을 누르고 ${paste}로 붙여 넣은 뒤 보냅니다.`];
+  at('help-steps').replaceChildren(...app.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  at('help-get').textContent = L ? `Get ${a.name}` : `${a.name} 앱 받기`; at('help-get').href = a.get;
+  at('help-web').hidden = !a.web; at('help-web').textContent = a.web ? (L ? `Continue on the web anyway` : `그래도 웹 ${a.site}로 가기`) : '';
+  document.querySelectorAll('[data-help]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.help === id));
+  if (!help.open) help.showModal();
+  copy().then(tell);
+}
 document.querySelectorAll('[data-app]').forEach((b) => { b.onclick = () => {
-  const t = out.textContent, to = url[b.dataset.app](encodeURIComponent(t)), app = b.dataset.app === 'app'; navigator.clipboard?.writeText(t).catch(() => {});
-  if (app) location.href = to; else open(to, '_blank', 'noopener');
-  said.textContent = app ? (L ? 'Asked your device to open the Claude app. If nothing happens, use “Claude on the web”. The text is copied.' : 'Claude 앱을 불렀습니다. 열리지 않으면 ‘웹에서 Claude 열기’를 누르세요. 글도 복사해 뒀습니다.')
-    : L ? 'Opened a new chat. If the box is empty, paste: the text is copied.' : '새 대화를 열었습니다. 입력 칸이 비어 있으면 붙여 넣으세요. 글도 복사해 뒀습니다.'; }; });
+  const a = APPS[b.dataset.app]; if (!a.open) return explain(b.dataset.app);
+  const q = encodeURIComponent(out.textContent); copy();
+  said.textContent = L ? `Opening the ${a.name} app. If your browser asks, allow it.` : `${a.name} 앱을 여는 중입니다. 브라우저가 물으면 허용해 주세요.`;
+  const left = () => { clearTimeout(wait); removeEventListener('blur', left); document.removeEventListener('visibilitychange', left); };
+  const wait = setTimeout(() => { left(); said.textContent = ''; explain(b.dataset.app, true); }, 2500);
+  addEventListener('blur', left); document.addEventListener('visibilitychange', left); location.href = a.open(q);
+}; });
+at('noapp').onclick = () => explain(shown); at('help-copy').onclick = () => copy().then(tell); at('help-close').onclick = () => help.close(); help.onclick = (e) => { if (e.target === help) help.close(); };
+document.querySelectorAll('[data-help]').forEach((b) => { b.onclick = () => explain(b.dataset.help); });
+at('help-web').onclick = () => { open(APPS[shown].web(encodeURIComponent(out.textContent)), '_blank', 'noopener'); at('help-said').classList.remove('bad'); at('help-said').textContent = L ? `Opened a new tab. If the box in the middle is empty, click it and press ${paste}.` : `새 탭을 열었습니다. 가운데 입력 칸이 비어 있으면 그 칸을 누르고 ${paste}로 붙여 넣으세요.`; };
 document.getElementById('roll').onclick = () => { sels.forEach((s) => { s.selectedIndex = Math.floor(Math.random() * s.options.length); }); draw(); };
 document.getElementById('copy').onclick = async () => { try { await navigator.clipboard.writeText(out.textContent); said.textContent = L ? 'Copied' : '복사했습니다'; } catch { getSelection().selectAllChildren(out); said.textContent = L ? 'Text selected. Copy it with your keyboard.' : '글을 선택했습니다. 키보드로 복사하세요.'; } };
 draw();
